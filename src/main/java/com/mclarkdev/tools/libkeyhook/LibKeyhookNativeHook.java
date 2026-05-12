@@ -2,6 +2,7 @@ package com.mclarkdev.tools.libkeyhook;
 
 import com.sun.jna.platform.win32.Kernel32;
 import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.WinDef;
 import com.sun.jna.platform.win32.WinDef.LRESULT;
 import com.sun.jna.platform.win32.WinDef.WPARAM;
 
@@ -38,6 +39,7 @@ public class LibKeyhookNativeHook {
 		}
 
 		this.listener = listener;
+
 	}
 
 	/**
@@ -65,8 +67,9 @@ public class LibKeyhookNativeHook {
 		public void run() {
 
 			// register the hook
+			WinDef.HMODULE m = Kernel32.INSTANCE.GetModuleHandle(null);
 			LibKeyhookNativeHook.this.hHook = User32.INSTANCE.SetWindowsHookEx(//
-					User32.WH_KEYBOARD_LL, callback, Kernel32.INSTANCE.GetModuleHandle(null), 0);
+					User32.WH_KEYBOARD_LL, callback, m, 0);
 
 			// look for messages forever
 			User32.MSG msg = new User32.MSG();
@@ -77,9 +80,13 @@ public class LibKeyhookNativeHook {
 					Thread.sleep(1);
 					User32.INSTANCE.PeekMessage(msg, null, 0, 0, 0);
 				} catch (Exception e) {
+
+					e.printStackTrace();
 					break;
 				}
 			}
+
+			System.out.print("quit");
 		}
 	};
 

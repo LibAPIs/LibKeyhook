@@ -1,9 +1,6 @@
 package com.mclarkdev.tools.libkeyhook;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-
-import com.sun.jna.platform.win32.WinUser.KBDLLHOOKSTRUCT;
+import java.util.HashMap;
 
 /**
  * LibKeyhook // LibKeyhookManager
@@ -27,7 +24,7 @@ public class LibKeyhookManager {
 		return keyboardManager;
 	}
 
-	private final HashSet<Integer> keysDown = new HashSet<>();
+	private final HashMap<Integer, Long> keysDown = new HashMap<>();
 
 	private LibKeyhookListener listener;
 
@@ -49,28 +46,20 @@ public class LibKeyhookManager {
 
 	private LibKeyhookNativeListener keyListener = new LibKeyhookNativeListener() {
 
-		public void onKeyUp(KBDLLHOOKSTRUCT event) {
+		public synchronized void onKeyUp(KBDLLHOOKSTRUCT event) {
 
-			ArrayList<Integer> keys;
-			synchronized (keysDown) {
-
-				keysDown.remove(Integer.valueOf(event.vkCode));
-				keys = new ArrayList<>(keysDown);
-			}
+			keysDown.remove(Integer.valueOf(event.vkCode));
+			ArrayList<Integer> keys = new ArrayList<>(keysDown);
 
 			if (listener != null) {
 				listener.onKeysChanged(keys);
 			}
 		}
 
-		public void onKeyDown(KBDLLHOOKSTRUCT event) {
+		public synchronized void onKeyDown(KBDLLHOOKSTRUCT event) {
 
-			ArrayList<Integer> keys;
-			synchronized (keysDown) {
-
-				keysDown.add(Integer.valueOf(event.vkCode));
-				keys = new ArrayList<>(keysDown);
-			}
+			keysDown.put(Integer.valueOf(event.vkCode), System.currentTimeMillis());
+			ArrayList<Integer> keys = new ArrayList<>(keysDown);
 
 			if (listener != null) {
 				listener.onKeysChanged(keys);
