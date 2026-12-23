@@ -1,6 +1,9 @@
 package com.mclarkdev.tools.libkeyhook;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+
+import com.sun.jna.platform.win32.WinUser.KBDLLHOOKSTRUCT;
 
 /**
  * LibKeyhook // LibKeyhookManager
@@ -49,7 +52,7 @@ public class LibKeyhookManager {
 		public synchronized void onKeyUp(KBDLLHOOKSTRUCT event) {
 
 			keysDown.remove(Integer.valueOf(event.vkCode));
-			ArrayList<Integer> keys = new ArrayList<>(keysDown);
+			ArrayList<Integer> keys = new ArrayList<>(keysDown.keySet());
 
 			if (listener != null) {
 				listener.onKeysChanged(keys);
@@ -59,7 +62,7 @@ public class LibKeyhookManager {
 		public synchronized void onKeyDown(KBDLLHOOKSTRUCT event) {
 
 			keysDown.put(Integer.valueOf(event.vkCode), System.currentTimeMillis());
-			ArrayList<Integer> keys = new ArrayList<>(keysDown);
+			ArrayList<Integer> keys = new ArrayList<>(keysDown.keySet());
 
 			if (listener != null) {
 				listener.onKeysChanged(keys);
