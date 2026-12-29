@@ -10,16 +10,18 @@ import com.sun.jna.platform.win32.User32;
 public interface LibKeyhookNativeListener {
 
 	/**
-	 * Called from native KeyUp listener.
-	 * 
-	 * @param lParam
+	 * Receives a Windows {@code WM_KEYUP} event from the low-level keyboard hook.
+	 *
+	 * @param lParam native key release data, including the virtual key code
+	 *               ({@code vkCode}), scan code, flags and event time
 	 */
 	public void onKeyUp(User32.KBDLLHOOKSTRUCT lParam);
 
 	/**
-	 * Called from native KeyDown listener.
-	 * 
-	 * @param lParam
+	 * Receives a Windows {@code WM_KEYDOWN} event from the low-level keyboard hook.
+	 *
+	 * @param lParam native key press data, including the virtual key code
+	 *               ({@code vkCode}), scan code, flags and event time
 	 */
 	public void onKeyDown(User32.KBDLLHOOKSTRUCT lParam);
 }
